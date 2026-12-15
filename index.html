@@ -47,6 +47,8 @@
   .unknown-item { background-color: #fffde7; } .unknown-item td { color: #616161; font-style: italic; }
   .supply-item { background-color: #e0f7fa; } .supply-item td { color: #00575e; }
   .type-badge { display: inline-block; padding: 2px 6px; border-radius: 3px; font-size: .72rem; font-weight: 600; color: #fff; white-space: nowrap; font-style: normal; }
+  .badge-link { text-decoration: none; cursor: pointer; }
+  .badge-link:hover { background-color: #5a0000; text-decoration: underline; }
   .type-ia { background-color: #4caf50; } .type-print { background-color: #8B0000; } .type-oer { background-color: #1976d2; }
   .type-coursepack { background-color: #7b1fa2; } .type-none { background-color: #757575; } .type-unknown { background-color: #ff9800; } .type-supply { background-color: #00838f; }
   .instructions, .no-results { padding: 35px 30px; text-align: center; color: #63666A; }
@@ -106,7 +108,7 @@
     <div class="legend">
       <div class="legend-items">
       <div><span class="type-badge type-ia">Inclusive Access</span>Digital materials delivered through Brightspace and billed to your student account. No separate purchase needed.</div>
-      <div><span class="type-badge type-print">Student Purchase</span>Purchase from the University Store. Prices are subject to change until the store’s official opening date for each semester.</div>
+      <div><span class="type-badge type-print">Purchase Here</span>Click to purchase from the University Store. Prices are subject to change until the store’s official opening date for each semester.</div>
       <div><span class="type-badge type-unknown">Pending</span>Your instructor hasn’t submitted materials yet. Please check back.</div>
       </div>
       <a class="btn-order" href="https://www.commonwealthubookstore.com/" target="_blank" rel="noopener">Order Print Textbooks Here</a>
@@ -119,6 +121,7 @@
 /* ===== Settings you can change ===== */
 const CONFIG = {
   dataFile: 'materials.json',
+  orderUrl: 'https://www.commonwealthubookstore.com/',
   maxRows: 500
 };
 /* =================================== */
@@ -138,7 +141,7 @@ const TYPES = {
   'None':             ['no-text-item', 'type-none', 'None'],
   'Unknown':          ['unknown-item', 'type-unknown', 'Pending'],
   'Supply':           ['supply-item', 'type-supply', 'Supply'],
-  'Print':            ['print-item', 'type-print', 'Student Purchase']
+  'Print':            ['print-item', 'type-print', 'Purchase Here']
 };
 
 function init(data) {
@@ -236,7 +239,7 @@ function search() {
       <td class="col-crn">${esc(s.crn)}</td><td class="col-dept">${esc(s.dept)}</td><td class="col-course">${esc(s.course)}</td>
       <td class="col-section">${esc(s.section)}</td><td class="col-course-title">${esc(s.title)}</td><td class="col-instructor">${esc(s.instructor)}</td>
       ${showCampus ? `<td class="col-campus">${esc(s.campus)}</td>` : ''}<td class="col-title">${esc(m.title)}</td>
-      <td class="col-type"><span class="type-badge ${t[1]}">${esc(t[2])}</span></td><td class="col-req">${esc(m.required)}</td><td class="col-price">${price}</td>
+      <td class="col-type">${m.type === 'Print' || !TYPES[m.type] ? `<a class="type-badge ${t[1]} badge-link" href="${CONFIG.orderUrl}" target="_blank" rel="noopener" title="Order print textbooks">${esc(t[2])} ↗</a>` : `<span class="type-badge ${t[1]}">${esc(t[2])}</span>`}</td><td class="col-req">${esc(m.required)}</td><td class="col-price">${price}</td>
       <td class="col-isbn">${esc(m.isbn)}</td><td class="col-author">${esc(m.author)}</td><td class="col-edition">${esc(m.edition)}</td></tr>`;
   });
   $('resultsArea').innerHTML = html + '</tbody></table>';
