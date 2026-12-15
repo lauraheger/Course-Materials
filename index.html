@@ -243,7 +243,7 @@ function search() {
       <td class="col-crn">${esc(s.crn)}</td><td class="col-dept">${esc(s.dept)}</td><td class="col-course">${esc(s.course)}</td>
       <td class="col-section">${esc(s.section)}</td><td class="col-course-title">${esc(s.title)}</td><td class="col-instructor">${esc(s.instructor)}</td>
       ${showCampus ? `<td class="col-campus">${esc(s.campus)}</td>` : ''}<td class="col-title">${esc(m.title)}</td>
-      <td class="col-type">${(() => { const link = orderLinkFor(s, m); const kind = m.type === 'Coursepack' ? 'Coursepack' : (link ? 'Textbook' : ''); return (kind ? `<div class="type-label">${kind}</div>` : '') + (link ? `<a class="type-badge ${t[1]} badge-link" href="${esc(link)}" target="_blank" rel="noopener" title="Purchase this item">${esc(t[2])} ↗</a>` : `<span class="type-badge ${t[1]}">${esc(t[2])}</span>`); })()}</td><td class="col-req">${esc(m.required)}</td><td class="col-price">${price}</td>
+      <td class="col-type">${(() => { const link = orderLinkFor(s, m); const kind = m.type === 'Coursepack' ? 'Coursepack' : (link ? 'Textbook' : ''); return (kind ? `<div class="type-label">${kind}</div>` : '') + (link ? `<a class="type-badge ${t[1]} badge-link" href="${esc(link)}" target="_blank" rel="noopener" title="Purchase this item">${esc(t[2])} ↗</a>` : (m.type === 'Coursepack' ? '' : `<span class="type-badge ${t[1]}">${esc(t[2])}</span>`)); })()}</td><td class="col-req">${esc(m.required)}</td><td class="col-price">${price}</td>
       <td class="col-isbn">${esc(m.isbn)}</td><td class="col-author">${esc(m.author)}</td><td class="col-edition">${esc(m.edition)}</td></tr>`;
   });
   $('resultsArea').innerHTML = html + '</tbody></table>';
@@ -253,10 +253,11 @@ function search() {
 function orderLinkFor(section, m) {
   if (m.special) return '';
   if (m.type === 'Coursepack') {
-    const campus = section.campus || '';
+    // Only Bloomsburg and Lock Haven campus sections get a link
+    const campus = (section.campus || '').trim();
     if (/lock\s*haven/i.test(campus)) return CONFIG.lockHavenCoursepackUrl;
     if (/bloomsburg/i.test(campus)) return CONFIG.bloomsburgCoursepackUrl;
-    return CONFIG.orderUrl;
+    return '';
   }
   if (m.type === 'Print' || !TYPES[m.type]) return CONFIG.orderUrl;
   return '';
