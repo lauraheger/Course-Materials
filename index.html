@@ -47,6 +47,7 @@
   .unknown-item { background-color: #fffde7; } .unknown-item td { color: #616161; font-style: italic; }
   .supply-item { background-color: #e0f7fa; } .supply-item td { color: #00575e; }
   .type-badge { display: inline-block; padding: 2px 6px; border-radius: 3px; font-size: .72rem; font-weight: 600; color: #fff; white-space: nowrap; font-style: normal; }
+  .type-label { font-size: .8rem; font-weight: 600; margin-bottom: 3px; font-style: normal; }
   .badge-link { text-decoration: none; cursor: pointer; }
   .badge-link:hover { filter: brightness(.8); text-decoration: underline; }
   .type-ia { background-color: #4caf50; } .type-print { background-color: #8B0000; } .type-oer { background-color: #1976d2; }
@@ -242,7 +243,7 @@ function search() {
       <td class="col-crn">${esc(s.crn)}</td><td class="col-dept">${esc(s.dept)}</td><td class="col-course">${esc(s.course)}</td>
       <td class="col-section">${esc(s.section)}</td><td class="col-course-title">${esc(s.title)}</td><td class="col-instructor">${esc(s.instructor)}</td>
       ${showCampus ? `<td class="col-campus">${esc(s.campus)}</td>` : ''}<td class="col-title">${esc(m.title)}</td>
-      <td class="col-type">${(() => { const link = orderLinkFor(s, m); return link ? `<a class="type-badge ${t[1]} badge-link" href="${esc(link)}" target="_blank" rel="noopener" title="Purchase this item">${esc(t[2])} ↗</a>` : `<span class="type-badge ${t[1]}">${esc(t[2])}</span>`; })()}</td><td class="col-req">${esc(m.required)}</td><td class="col-price">${price}</td>
+      <td class="col-type">${(() => { const link = orderLinkFor(s, m); const kind = m.type === 'Coursepack' ? 'Coursepack' : (link ? 'Textbook' : ''); return (kind ? `<div class="type-label">${kind}</div>` : '') + (link ? `<a class="type-badge ${t[1]} badge-link" href="${esc(link)}" target="_blank" rel="noopener" title="Purchase this item">${esc(t[2])} ↗</a>` : `<span class="type-badge ${t[1]}">${esc(t[2])}</span>`); })()}</td><td class="col-req">${esc(m.required)}</td><td class="col-price">${price}</td>
       <td class="col-isbn">${esc(m.isbn)}</td><td class="col-author">${esc(m.author)}</td><td class="col-edition">${esc(m.edition)}</td></tr>`;
   });
   $('resultsArea').innerHTML = html + '</tbody></table>';
