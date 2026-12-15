@@ -48,7 +48,7 @@
   .supply-item { background-color: #e0f7fa; } .supply-item td { color: #00575e; }
   .type-badge { display: inline-block; padding: 2px 6px; border-radius: 3px; font-size: .72rem; font-weight: 600; color: #fff; white-space: nowrap; font-style: normal; }
   .badge-link { text-decoration: none; cursor: pointer; }
-  .badge-link:hover { background-color: #5a0000; text-decoration: underline; }
+  .badge-link:hover { filter: brightness(.8); text-decoration: underline; }
   .type-ia { background-color: #4caf50; } .type-print { background-color: #8B0000; } .type-oer { background-color: #1976d2; }
   .type-coursepack { background-color: #7b1fa2; } .type-none { background-color: #757575; } .type-unknown { background-color: #ff9800; } .type-supply { background-color: #00838f; }
   .instructions, .no-results { padding: 35px 30px; text-align: center; color: #63666A; }
@@ -123,6 +123,8 @@
 const CONFIG = {
   dataFile: 'materials.json',
   orderUrl: 'https://www.commonwealthubookstore.com/',
+  lockHavenCoursepackUrl: 'https://universitystore.lockhaven.edu/collections/course-packs',
+  bloomsburgCoursepackUrl: 'https://bloomustore.com/MerchList?ID=43695',
   maxRows: 500
 };
 /* =================================== */
@@ -138,7 +140,7 @@ const normSec = s => String(s == null ? '' : s).trim().toUpperCase().replace(/^0
 const TYPES = {
   'Inclusive Access': ['inclusive-access', 'type-ia', 'Inclusive Access'],
   'OER':              ['oer-item', 'type-oer', 'Free (OER)'],
-  'Coursepack':       ['coursepack-item', 'type-coursepack', 'Coursepack'],
+  'Coursepack':       ['coursepack-item', 'type-coursepack', 'Purchase Here'],
   'None':             ['no-text-item', 'type-none', 'None'],
   'Unknown':          ['unknown-item', 'type-unknown', 'Pending'],
   'Supply':           ['supply-item', 'type-supply', 'Supply'],
@@ -240,10 +242,23 @@ function search() {
       <td class="col-crn">${esc(s.crn)}</td><td class="col-dept">${esc(s.dept)}</td><td class="col-course">${esc(s.course)}</td>
       <td class="col-section">${esc(s.section)}</td><td class="col-course-title">${esc(s.title)}</td><td class="col-instructor">${esc(s.instructor)}</td>
       ${showCampus ? `<td class="col-campus">${esc(s.campus)}</td>` : ''}<td class="col-title">${esc(m.title)}</td>
-      <td class="col-type">${m.type === 'Print' || !TYPES[m.type] ? `<a class="type-badge ${t[1]} badge-link" href="${CONFIG.orderUrl}" target="_blank" rel="noopener" title="Order print textbooks">${esc(t[2])} ↗</a>` : `<span class="type-badge ${t[1]}">${esc(t[2])}</span>`}</td><td class="col-req">${esc(m.required)}</td><td class="col-price">${price}</td>
+      <td class="col-type">${(() => { const link = orderLinkFor(s, m); return link ? `<a class="type-badge ${t[1]} badge-link" href="${esc(link)}" target="_blank" rel="noopener" title="Purchase this item">${esc(t[2])} ↗</a>` : `<span class="type-badge ${t[1]}">${esc(t[2])}</span>`; })()}</td><td class="col-req">${esc(m.required)}</td><td class="col-price">${price}</td>
       <td class="col-isbn">${esc(m.isbn)}</td><td class="col-author">${esc(m.author)}</td><td class="col-edition">${esc(m.edition)}</td></tr>`;
   });
   $('resultsArea').innerHTML = html + '</tbody></table>';
+}
+
+// Where a "Purchase Here" badge links to
+function orderLinkFor(section, m) {
+  if (m.special) return '';
+  if (m.type === 'Coursepack') {
+    const campus = section.campus || '';
+    if (/lock\s*haven/i.test(campus)) return CONFIG.lockHavenCoursepackUrl;
+    if (/bloomsburg/i.test(campus)) return CONFIG.bloomsburgCoursepackUrl;
+    return CONFIG.orderUrl;
+  }
+  if (m.type === 'Print' || !TYPES[m.type]) return CONFIG.orderUrl;
+  return '';
 }
 
 function clearSearch() {
